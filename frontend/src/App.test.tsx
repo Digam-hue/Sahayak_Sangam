@@ -84,6 +84,10 @@ describe("Phase 1-3 App Routes, Auth & QR Flows", () => {
     expect(screen.getByRole("heading", { name: /Together again/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Register my family/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /I found someone/i })).toBeInTheDocument();
+    expect(screen.getByAltText(/Godavari riverfront ghats and bridge/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Next slide/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Go to slide 2/i }));
+    expect(screen.getByRole("button", { name: /Go to slide 2/i })).toHaveAttribute("aria-current", "true");
 
     await waitFor(() => {
       expect(screen.getByTestId("system-health-badge")).toHaveTextContent(/connected/i);
