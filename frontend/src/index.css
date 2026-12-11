@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #f7f8f4;
+    color: #132f3b;
+    font-family: "Inter", "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Manrope", "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F70] focus-visible:ring-offset-2;
+  }
+}
+
+@keyframes sangamClockwiseRotate {
+  from {
+    transform: rotate(-450deg);
+  }
+  to {
+    transform: rotate(-90deg);
+  }
+}
+
+.animate-clockwise-donut {
+  animation: sangamClockwiseRotate 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

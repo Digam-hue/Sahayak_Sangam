@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: sangam-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sangam_sahayak}
+      POSTGRES_USER: ${POSTGRES_USER:-sangam_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sangam_dev_password_change_me}
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - sangam_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sangam_user} -d ${POSTGRES_DB:-sangam_sahayak}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sangam-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sangam_user}:${POSTGRES_PASSWORD:-sangam_dev_password_change_me}@postgres:5432/${POSTGRES_DB:-sangam_sahayak}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-insecure-secret-change-in-production-32bytes-min}
+      CSRF_SECRET_KEY: ${CSRF_SECRET_KEY:-dev-only-csrf-secret-change-in-production}
+      OTP_PROVIDER: ${OTP_PROVIDER:-mock_dev}
+      ALLOW_DEMO_OTP: ${ALLOW_DEMO_OTP:-true}
+      DEMO_OTP_CODE: ${DEMO_OTP_CODE:-123456}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sangam-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  sangam_pgdata:
