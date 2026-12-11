@@ -48,7 +48,6 @@ export function FoundSomeonePage() {
   const [facePreviewUrl, setFacePreviewUrl] = useState<string | null>(null);
   const [faceMimeType, setFaceMimeType] = useState("image/jpeg");
   const [searchResults, setSearchResults] = useState<PublicAiCandidate[]>([]);
-  const [resultModelUsed, setResultModelUsed] = useState<string>("");
   const [resultSummary, setResultSummary] = useState<string>("");
   const [lastQueryType, setLastQueryType] = useState<"SEARCH" | "FACE_SCAN">("SEARCH");
   const [selectedMatch, setSelectedMatch] = useState<PublicAiCandidate | null>(null);
@@ -75,7 +74,6 @@ export function FoundSomeonePage() {
     onSuccess: (res) => {
       setErrorMsg(null);
       setLastQueryType("SEARCH");
-      setResultModelUsed(res.model_used);
       setResultSummary(res.extracted_summary);
       setSearchResults(res.candidates);
       if (res.candidates.length > 0) {
@@ -94,7 +92,6 @@ export function FoundSomeonePage() {
     onSuccess: (res) => {
       setErrorMsg(null);
       setLastQueryType("FACE_SCAN");
-      setResultModelUsed(res.model_used);
       setResultSummary(res.extracted_summary);
       setSearchResults(res.candidates);
       if (res.candidates.length > 0) {
@@ -421,7 +418,7 @@ export function FoundSomeonePage() {
           </MobileSubtitle>
           {resultSummary && (
             <p className="text-[12px] text-[#52646B]">
-              AI Summary ({resultModelUsed || "Gemini"}): {resultSummary}
+              Match Summary: {resultSummary}
             </p>
           )}
         </div>
@@ -653,7 +650,7 @@ export function FoundSomeonePage() {
     );
   }
 
-  // Face Scan against stored PostgreSQL embeddings + Gemini Vision
+  // Face Scan against stored PostgreSQL embeddings + AI Vision
   if (step === "FACE_SCAN") {
     return (
       <div className="space-y-5">
@@ -784,19 +781,19 @@ export function FoundSomeonePage() {
     );
   }
 
-  // Screen 12 · QR-independent public description search (powered by Gemini AI)
+  // Screen 12 · QR-independent public description search
   if (step === "SEARCH") {
     return (
       <div className="space-y-5">
         <div className="space-y-2">
-          <Eyebrow>ACTIVE MISSING REPORTS · GEMINI AI</Eyebrow>
+          <Eyebrow>ACTIVE MISSING REPORTS · AI SEARCH</Eyebrow>
           <MobileTitle>
             No wristband?
             <br />
             Start here.
           </MobileTitle>
           <MobileSubtitle>
-            Enter age, dress, and location to check active missing cases with Gemini AI.
+            Enter age, dress, and location to check active missing cases.
           </MobileSubtitle>
         </div>
 
@@ -865,7 +862,7 @@ export function FoundSomeonePage() {
             className={primaryTealBtnClass}
           >
             <Sparkles className="w-4 h-4 mr-2" />
-            {searchMutation.isPending ? "Matching with Gemini AI..." : "Search active missing reports"}
+            {searchMutation.isPending ? "Searching active reports..." : "Search active missing reports"}
           </button>
         </form>
 

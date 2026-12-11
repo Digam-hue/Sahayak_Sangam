@@ -89,7 +89,7 @@ def _call_gemini_generate_content(
         },
     }
 
-    last_error = "Gemini request failed"
+    last_error = "AI matching request failed"
     for model_name in candidates:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         try:
@@ -100,21 +100,17 @@ def _call_gemini_generate_content(
                 timeout=35.0,
             )
         except httpx.HTTPError as exc:
-            last_error = f"Network error contacting Gemini ({model_name}): {exc}"
+            last_error = f"Network error contacting AI matching service: {exc}"
             continue
 
         if resp.status_code == 404 or (
             resp.status_code == 400 and "no longer available" in resp.text.lower()
         ):
-            last_error = f"Model {model_name} unavailable ({resp.status_code})"
+            last_error = "AI model temporarily unavailable"
             continue
 
         if resp.status_code >= 400:
-            try:
-                err_msg = resp.json().get("error", {}).get("message") or resp.text[:250]
-            except Exception:
-                err_msg = resp.text[:250]
-            raise AppError("GEMINI_API_ERROR", f"Gemini API error ({model_name}): {err_msg}", status_code=502)
+            raise AppError("AI_SERVICE_ERROR", "AI matching service returned an error. Please retry.", status_code=502)
 
         data = resp.json()
         try:
@@ -123,7 +119,7 @@ def _call_gemini_generate_content(
             text_out = "{}"
         return model_name, _extract_json_block(text_out)
 
-    raise AppError("GEMINI_MODEL_UNAVAILABLE", last_error, status_code=502)
+    raise AppError("AI_SERVICE_UNAVAILABLE", last_error, status_code=502)
 
 
 def ai_identify_missing_reports(
@@ -136,8 +132,8 @@ def ai_identify_missing_reports(
     api_key = settings.GEMINI_API_KEY.strip()
     if not api_key:
         raise AppError(
-            "GEMINI_UNCONFIGURED",
-            "GEMINI_API_KEY is not configured on the server.",
+            "AI_UNCONFIGURED",
+            "AI matching service is not configured on the server.",
             status_code=503,
         )
 

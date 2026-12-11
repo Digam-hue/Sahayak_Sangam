@@ -118,7 +118,7 @@ export function StaffMatchesPage() {
       setAiError(null);
     },
     onError: (err) => {
-      setAiError(err instanceof ApiClientError ? err.message : "Gemini AI matching failed");
+      setAiError(err instanceof ApiClientError ? err.message : "AI matching failed");
     },
   });
 
@@ -168,7 +168,7 @@ export function StaffMatchesPage() {
     }
   }
 
-  function runGeminiIdentification() {
+  function runAiIdentification() {
     setAiError(null);
     const parsedAge = parseApproxAge(aiApproxAge);
     if (!capturedPhotoUrl && !aiDescription.trim() && parsedAge == null && !aiZone.trim()) {
@@ -277,7 +277,7 @@ export function StaffMatchesPage() {
         </div>
       )}
 
-      {/* Screen 19 · Gemini AI Face Photo & Description Identification */}
+      {/* Screen 19 · AI Face Photo & Description Identification */}
       {flow === "CAPTURE" && (
         <div className="space-y-5">
           <div>
@@ -285,7 +285,7 @@ export function StaffMatchesPage() {
               AI Face &amp; Description Identification
             </h1>
             <p className="text-[14px] text-[#52646B] mt-1">
-              Upload or snap a pilgrim&apos;s face photo and/or enter physical &amp; clothing details to match active missing child reports with Gemini AI.
+              Upload or snap a pilgrim&apos;s face photo and/or enter physical &amp; clothing details to match active missing child reports with AI.
             </p>
           </div>
 
@@ -310,7 +310,7 @@ export function StaffMatchesPage() {
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 bg-[#D9EEE5] text-[#087F70] text-[11px] font-bold tracking-[0.06em] uppercase px-3 py-1 rounded-lg">
                   <Sparkles className="w-3.5 h-3.5" />
-                  GEMINI AI VISION + DESCRIPTION
+                  AI VISION + DESCRIPTION
                 </span>
                 {capturedPhotoUrl && (
                   <button
@@ -398,13 +398,13 @@ export function StaffMatchesPage() {
               <button
                 type="button"
                 disabled={aiMatchMutation.isPending}
-                onClick={runGeminiIdentification}
+                onClick={runAiIdentification}
                 className="w-full h-11 rounded-[12px] bg-[#087F70] hover:bg-[#06695C] disabled:opacity-60 text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 transition"
               >
                 <Sparkles className="w-4 h-4" />
                 {aiMatchMutation.isPending
-                  ? "Matching with Gemini AI..."
-                  : "Match missing report with Gemini AI"}
+                  ? "Matching with AI..."
+                  : "Match missing report with AI"}
               </button>
             </div>
 
@@ -413,7 +413,7 @@ export function StaffMatchesPage() {
                 <div className="bg-white border border-[#DDE3DF] rounded-[16px] p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 bg-[#D9EEE5] text-[#087F70] text-[11px] font-bold tracking-[0.05em] uppercase px-2.5 py-1 rounded-lg">
-                      GEMINI AI · {aiResult.model_used}
+                      SANGAM AI MATCH
                     </span>
                     <span className="text-[12px] text-[#52646B]">
                       Checked {aiResult.total_active_reports} active missing reports
@@ -528,12 +528,12 @@ export function StaffMatchesPage() {
               ) : (
                 <div className="bg-white border border-[#DDE3DF] rounded-[16px] p-5 space-y-4">
                   <h2 className="font-heading text-[20px] font-bold text-[#132F3B]">
-                    How Gemini AI identification works
+                    How AI identification works
                   </h2>
                   <ol className="text-[14px] leading-[1.6] text-[#4B5E65] list-decimal list-inside space-y-1.5">
                     <li>Record verbal/guardian consent at the helpdesk.</li>
                     <li>Upload a clear face photo (Snap Photo / Upload Gallery) and/or type clothing &amp; age description.</li>
-                    <li>Gemini AI compares visual &amp; text traits against all active missing reports in PostgreSQL.</li>
+                    <li>Sangam AI compares visual &amp; text traits against all active missing reports in PostgreSQL.</li>
                     <li>Verify parent identity before handover on the case report screen.</li>
                   </ol>
 
@@ -799,13 +799,13 @@ export function StaffMatchesPage() {
               <div className="space-y-2 pt-3 border-t border-[#EAEEEA]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-[13px] font-bold text-[#087F70]">
-                    Gemini AI Missing Report Matches ({aiResult.model_used})
+                    AI Missing Report Matches
                   </div>
                   <span className="text-[12px] text-[#52646B]">{aiResult.extracted_summary}</span>
                 </div>
                 {aiResult.matches.length === 0 ? (
                   <p className="text-[13px] text-[#52646B]">
-                    No active missing reports matched that description via Gemini AI.
+                    No active missing reports matched that description.
                   </p>
                 ) : (
                   aiResult.matches.map((m) => (
